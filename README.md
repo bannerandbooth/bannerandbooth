@@ -1,35 +1,64 @@
-# Banner & Booth developer tools
+# Banner & Booth for AI agents
 
-Search the Banner & Booth trade show display catalog, plan a booth around your budget and show date, and check print artwork from your terminal or agent.
+Buy U.S.-printed trade show displays from an AI agent, end to end: search the catalog, plan a booth for a show and budget, check the order deadline, create the order, upload artwork (or just a logo), approve the proof, pay through a hosted checkout link, and track shipping. No account or API key to sign up for.
 
-## Claude Code plugin
+- **Docs:** https://docs.bannerandbooth.com (every page also as Markdown; [llms.txt](https://docs.bannerandbooth.com/llms.txt))
+- **MCP server:** `https://mcp.bannerandbooth.com/mcp` (Streamable HTTP, no auth, 25 tools) · read-only: `https://mcp.bannerandbooth.com/mcp/readonly`
+- **REST API:** `https://api.bannerandbooth.com/v1` · [OpenAPI 3.1](https://api.bannerandbooth.com/openapi.json)
+- **Official MCP Registry:** [`com.bannerandbooth/mcp`](https://registry.modelcontextprotocol.io/v0.1/servers/com.bannerandbooth%2Fmcp/versions/latest)
+- **Store:** https://bannerandbooth.com (Packrift LLC dba Banner & Booth)
 
-Run these in Claude Code after the repository is available on GitHub.
+## Connect
 
-```text
-/plugin marketplace add bannerandbooth/bannerandbooth
-/plugin install bannerbooth@bannerandbooth
-```
+| Client | Setup |
+|---|---|
+| Claude Code (plugin: MCP + 3 skills) | `/plugin marketplace add bannerandbooth/bannerandbooth` then `/plugin install bannerbooth@bannerandbooth` |
+| Claude Code (MCP only) | `claude mcp add --transport http banner-and-booth https://mcp.bannerandbooth.com/mcp` |
+| Codex CLI | `codex mcp add banner-and-booth --url https://mcp.bannerandbooth.com/mcp` |
+| Claude.ai / Claude Desktop | Customize > Connectors > Add custom connector, URL above, Authentication: No sign-in |
+| ChatGPT | Plugins > + > Add custom MCP server, URL above, No authentication |
+| Cursor | [Add to Cursor](https://cursor.com/install-mcp?name=banner-and-booth&config=eyJ1cmwiOiJodHRwczovL21jcC5iYW5uZXJhbmRib290aC5jb20vbWNwIn0%3D) |
+| VS Code | `code --add-mcp '{"name":"banner-and-booth","type":"http","url":"https://mcp.bannerandbooth.com/mcp"}'` |
+| Gemini CLI | `gemini mcp add --transport http banner-and-booth https://mcp.bannerandbooth.com/mcp` |
+| Skills only | `npx skills add bannerandbooth/bannerandbooth` |
+| Anything else | `{"mcpServers":{"banner-and-booth":{"type":"http","url":"https://mcp.bannerandbooth.com/mcp"}}}` |
 
-Then run `/reload-plugins` and use `/bannerbooth:trade-show-booth-planner` or `/bannerbooth:print-artwork-preflight`. The plugin includes the Banner & Booth MCP connection and an ordering skill. Confirm live order details and total with the buyer before creating an order, uploading artwork or approving a proof.
+More clients (Windsurf, Goose, OpenAI Responses API, Anthropic Messages API): https://docs.bannerandbooth.com/connect
+
+## What an agent can do
+
+| Step | MCP tool | REST | CLI |
+|---|---|---|---|
+| Find products | `search_displays`, `get_display` | `GET /v1/products` | `bannerbooth search` |
+| Plan a booth for a budget | `plan_booth_kit` | `GET /v1/kits/plan` | `bannerbooth plan` |
+| Venue rules + order deadline | `check_venue_and_cutoff` | `GET /v1/delivery-check` | `bannerbooth cutoff` |
+| Real-size print template | (`get_display` → `template_url`) | `GET /v1/products/{sku}/template.svg` | `bannerbooth template` |
+| Check artwork | `preflight_artwork` | `POST /v1/artwork/preflight` | `bannerbooth preflight` (reads the file locally) |
+| Quote / order | `quote_order`, `create_order` | `POST /v1/orders/quote`, `POST /v1/orders` | `bannerbooth order quote/create` |
+| Upload artwork, or a logo + design brief | `add_artwork`, `submit_design_brief` | `PUT /v1/orders/{id}/artwork`, `POST .../design-brief` | `bannerbooth order upload/brief` |
+| Approve the proof | `approve_proof`, `request_proof_changes` | `POST .../proofs/{id}/approve` | `bannerbooth order approve/changes` |
+| Pay (hosted checkout link) | `get_payment_link` | `POST .../pay` | `bannerbooth order pay --open` |
+| Change, track, reorder | `update_order`, `get_order`, `reorder` | `PATCH /v1/orders/{id}`, `GET`, `POST .../reorder` | `bannerbooth order update/watch/reorder` |
+
+Every order call works in **test mode** (`"test": true`): nothing is charged, printed or shipped. Card data never passes through the API; the buyer pays on Shopify's hosted checkout (card, Shop Pay, Apple Pay, Google Pay).
 
 ## CLI
 
-Requires Node.js 18 or later. Run the hosted release with npm's `npx` launcher.
+Node.js 18+, no dependencies.
 
 ```sh
-npx -y https://mcp.bannerandbooth.com/cli/bannerbooth-1.1.1.tgz search "retractable" --limit 3 --json
+npx -y https://mcp.bannerandbooth.com/cli/bannerbooth-1.2.0.tgz search "10x10 booth kit" --max-price 1500 --json
+npx -y https://mcp.bannerandbooth.com/cli/bannerbooth-1.2.0.tgz order create BB-KIT-1010A:1 --test --json
 ```
 
-The source is in [`cli/`](cli/). Run `node cli/bannerbooth.mjs --help` from a checkout to see all commands. [`examples/`](examples/) includes read-only CLI and HTTP examples.
+Source and command reference: [`cli/`](cli/).
 
-## MCP and Agent Skills
+## Examples
 
-- Streamable HTTP endpoint `https://mcp.bannerandbooth.com/mcp`
-- Read-only endpoint `https://mcp.bannerandbooth.com/mcp/readonly`
-- [Official MCP Registry](https://registry.modelcontextprotocol.io/v0.1/servers/com.bannerandbooth%2Fmcp/versions/latest) and [server manifest](server.json)
-- [API and MCP documentation](https://docs.bannerandbooth.com)
+[`examples/`](examples/): a full test order in bash (curl + jq), Python and Node; webhook signature verification; Claude (Messages API MCP connector) and OpenAI (Responses API MCP tool) booth planning.
 
-Install the three skills on their own with `npx skills add bannerandbooth/bannerandbooth` once the repository is public.
+## For coding agents
 
-Use [support@bannerandbooth.com](mailto:support@bannerandbooth.com) for questions about the API or a product.
+[`AGENTS.md`](AGENTS.md) has rules and commands to paste into a repo's AGENTS.md / CLAUDE.md.
+
+Questions: [support@bannerandbooth.com](mailto:support@bannerandbooth.com) · MIT license

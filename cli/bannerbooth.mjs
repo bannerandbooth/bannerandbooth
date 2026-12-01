@@ -9,7 +9,7 @@ import { Readable } from "node:stream";
 import { inflateSync } from "node:zlib";
 import { createInterface } from "node:readline";
 
-const VERSION = "1.1.1";
+const VERSION = "1.2.0";
 const API = (process.env.BANNERBOOTH_API || "https://api.bannerandbooth.com").replace(/\/+$/, "");
 const UA = `bannerbooth-cli/${VERSION} (+https://mcp.bannerandbooth.com/cli)`;
 
@@ -57,6 +57,10 @@ const SCHEMAS = {
   "order events": { description: "Order timeline", type: "object", properties: { id: { type: "string", positional: true } }, required: ["id"] },
   "order cancel": { description: "Cancel an unpaid order", type: "object", properties: { id: { type: "string", positional: true } }, required: ["id"] },
   "order list": { description: "Orders saved on this machine", type: "object", properties: {} },
+  "order update": { description: "Change an unpaid order (items, address, speed, show, PO, notes)", type: "object", properties: { id: { type: "string", positional: true }, items: { type: "array", items: { type: "string" }, positional: true }, email: { type: "string" }, "ship-to": { type: "string" }, speed: { type: "string", enum: ["ground", "2nd_day_air"] }, "show-name": { type: "string" }, "show-date": { type: "string" }, venue: { type: "string" }, booth: { type: "string" }, exhibitor: { type: "string" }, "ship-to-show": { type: "string", enum: ["advance_warehouse", "show_site", "address"] }, "warehouse-deadline": { type: "string" }, contractor: { type: "string" }, po: { type: "string" }, notes: { type: "string" } }, required: ["id"] },
+  "order brief": { description: "No print-ready art? Upload a logo and describe the layout; prepress builds it free and sends a proof", type: "object", properties: { id: { type: "string", positional: true }, sku: { type: "string" }, logo: { type: "string", description: "local logo file (uploaded with role=logo)" }, "logo-url": { type: "string" }, headline: { type: "string" }, subheadline: { type: "string" }, website: { type: "string" }, phone: { type: "string" }, colors: { type: "string", description: "comma list, e.g. #C2411F,PMS 186 C" }, notes: { type: "string" } }, required: ["id"] },
+  "order reorder": { description: "New order with the same items and artwork; approved proofs carry over. Live reorders need --yes.", type: "object", properties: { id: { type: "string", positional: true }, "show-name": { type: "string" }, "show-date": { type: "string" }, venue: { type: "string" }, booth: { type: "string" }, "ship-to": { type: "string" }, speed: { type: "string" }, po: { type: "string" }, yes: { type: "boolean" } }, required: ["id"] },
+  template: { description: "Download the real-size print template (SVG with bleed, trim and safe-zone guides) for a SKU", type: "object", properties: { sku: { type: "string", positional: true }, out: { type: "string", description: "file path (default <SKU>-template.svg)" } }, required: ["sku"] },
   "order simulate": { description: "Advance a TEST order: paid, proof_ready, in_production, shipped, delivered", type: "object", properties: { id: { type: "string", positional: true }, event: { type: "string", positional: true } }, required: ["id", "event"] },
   inspect: { description: "Inspect a local artwork file only (no network)", type: "object", properties: { file: { type: "string", positional: true } }, required: ["file"] },
   schema: { description: "Print the JSON Schema of a command", type: "object", properties: { command: { type: "string", positional: true } } }
@@ -87,6 +91,10 @@ Orders (keys saved to ~/.bannerbooth/orders.json; or pass --key / set BB_ORDER_K
   order status <id>            order upload <id> <file> --sku SKU     order proofs <id>
   order approve <id> [proof]   order changes <id> "move logo up 6 in" order pay <id> [--open|--send-email]
   order watch <id>             order events <id>     order cancel <id>     order list
+  order update <id> [SKU:qty...] [--ship-to ...] [--speed 2nd_day_air] [--po PO-2]      (unpaid orders)
+  order brief <id> --sku SKU --logo ./logo.png --headline "Acme" --colors "#C2411F"    (no print-ready art)
+  order reorder <id> [--show-name CES --show-date 2028-01-05] [--yes]                   (reuses art + approvals)
+  template <sku> [--out file.svg]                                                        real-size print template
   order simulate <id> paid|proof_ready|in_production|shipped|delivered   (test orders)
   schema [command]
 
@@ -276,17 +284,17 @@ function parseShipTo(t, flags) {
   return { name: parts[0], address1: street[0] || parts[1], address2: street.slice(1).join(", ") || undefined, city, province: m[1].toUpperCase(), zip: m[2], country: "US", company: flags.company, phone: flags.phone };
 }
 function openUrl(u) { const cmd = platform() === "darwin" ? "open" : platform() === "win32" ? "cmd" : "xdg-open"; const args = platform() === "win32" ? ["/c", "start", "", u] : [u]; try { spawn(cmd, args, { stdio: "ignore", detached: true }).unref(); return true; } catch (_) { return false; } }
-function showFrom(flags) { return flags["show-date"] || flags["show-name"] || flags.venue || flags.booth ? { name: flags["show-name"], date: flags["show-date"], venue: flags.venue, booth_number: flags.booth } : undefined; }
-async function uploadFile(id, key, file, sku) {
+function showFrom(flags) { return flags["show-date"] || flags["show-name"] || flags.venue || flags.booth || flags["ship-to-show"] ? { name: flags["show-name"], date: flags["show-date"], venue: flags.venue, booth_number: flags.booth, exhibitor: flags.exhibitor, ship_to: flags["ship-to-show"], warehouse_deadline: flags["warehouse-deadline"], contractor: flags.contractor } : undefined; }
+async function uploadFile(id, key, file, sku, role) {
   const f = inspectFile(file);
   const size = statSync(file).size, fname = basename(file);
   const meas = { width_px: f.width_px, height_px: f.height_px, color_mode: ["rgb", "cmyk", "grayscale"].includes(f.color_mode) ? f.color_mode : undefined, is_vector: f.vector ? true : undefined };
   if (size <= 95 * 1024 * 1024) {
-    const q = new URLSearchParams(Object.fromEntries(Object.entries(Object.assign({ sku, filename: fname }, meas)).filter(([, v]) => v !== undefined && v !== null)));
+    const q = new URLSearchParams(Object.fromEntries(Object.entries(Object.assign({ sku, filename: fname, role }, meas)).filter(([, v]) => v !== undefined && v !== null)));
     const o = await api(`/v1/orders/${id}/artwork?${q}`, undefined, { key, method: "PUT", raw: Readable.toWeb(createReadStream(file)), headers: { "Content-Length": String(size), "Content-Type": "application/octet-stream" } });
     return Object.assign(o, { local: f });
   }
-  const start = await api(`/v1/orders/${id}/artwork`, Object.assign({ sku, filename: fname, size }, meas), { key });
+  const start = await api(`/v1/orders/${id}/artwork`, Object.assign({ sku, filename: fname, size, role }, meas), { key });
   const up = start.upload, parts = up.parts || 1;
   if (parts === 1) {
     const r = await fetch(up.url, { method: "PUT", headers: Object.assign({ "Content-Length": String(size) }, up.headers || {}), body: Readable.toWeb(createReadStream(file)), duplex: "half" });
@@ -344,6 +352,30 @@ async function orderCmd(sub, pos, flags) {
     case "events": return emit(await api(`/v1/orders/${need(id, "order id")}/events`, undefined, { key: keyFor(id, flags) }), o => o.events.map(e => `  ${e.at}  ${e.type}`).join("\n"));
     case "cancel": return emit(await api(`/v1/orders/${need(id, "order id")}/cancel`, {}, { key: keyFor(id, flags) }), ORDER_H);
     case "simulate": return emit(await api(`/v1/orders/${need(id, "order id")}/simulate`, { event: need(pos[1] || flags.event, "event") }, { key: keyFor(id, flags) }), ORDER_H);
+    case "update": {
+      const b = {};
+      if (pos.length > 1) b.items = itemsFrom(pos.slice(1));
+      for (const [f, k] of [["email", "email"], ["speed", "shipping_speed"], ["po", "po_number"], ["notes", "notes"], ["name", "name"], ["company", "company"], ["phone", "phone"], ["discount", "discount_code"]]) if (flags[f] !== undefined && flags[f] !== true) b[k] = flags[f];
+      if (flags["ship-to"]) b.shipping_address = parseShipTo(flags["ship-to"], flags);
+      const sh = showFrom(flags); if (sh) b.show = Object.fromEntries(Object.entries(sh).filter(([, v]) => v !== undefined));
+      return emit(await api(`/v1/orders/${need(id, "order id")}`, b, { key: keyFor(id, flags), method: "PATCH" }), ORDER_H);
+    }
+    case "brief": {
+      const key = keyFor(need(id, "order id"), flags);
+      let logoId;
+      if (flags.logo) { const up = await uploadFile(id, key, flags.logo, flags.sku, "logo"); logoId = up.artwork.id; }
+      const o = await api(`/v1/orders/${id}/design-brief`, { sku: flags.sku, logo_artwork_id: logoId, logo_url: flags["logo-url"], headline: flags.headline, subheadline: flags.subheadline, website: flags.website, phone: flags.phone, colors: flags.colors ? String(flags.colors).split(",").map(s => s.trim()) : undefined, notes: flags.notes }, { key });
+      return emit(o, x => `Design brief sent for ${x.artwork.sku}. Prepress lays it out and sends a proof (normally within 2 business hours).\n` + ORDER_H(x.order));
+    }
+    case "reorder": {
+      const key = keyFor(need(id, "order id"), flags);
+      const b = { show: showFrom(flags), shipping_speed: flags.speed, po_number: flags.po, shipping_address: flags["ship-to"] ? parseShipTo(flags["ship-to"], flags) : undefined, source: flags.source || "bannerbooth-cli" };
+      const st = loadStore()[id] || {};
+      if (st.mode !== "test" && !String(key).startsWith("bbk_test_") && !flags.yes) die(1, "confirm_required", "This creates a new live order with the same items. Re-run with --yes once the buyer has approved it.");
+      const o = await api(`/v1/orders/${id}/reorder`, b, { key, headers: { "Idempotency-Key": flags["idempotency-key"] || `cli-reorder-${Date.now()}` } });
+      saveKey(o);
+      return emit(o, x => `Reorder of ${id}: reused artwork for ${(x.reused_artwork_for || []).join(", ") || "none"}; approvals carried over for ${(x.carried_over_approvals || []).join(", ") || "none"}.\n` + ORDER_H(x));
+    }
     case "list": { const s = loadStore(); return emit({ orders: Object.entries(s).map(([k, v]) => ({ id: k, mode: v.mode, created_at: v.created_at, total: v.total, items: v.items })) }, o => o.orders.map(x => `  ${x.id.padEnd(22)} ${String(x.mode).padEnd(5)} ${money(x.total).padStart(10)}  ${x.items}`).join("\n") || "No saved orders."); }
     case "watch": {
       const key = keyFor(need(id, "order id"), flags), every = Math.max(15, Number(flags.interval) || 60);
@@ -434,6 +466,13 @@ async function main() {
     case "cutoff": return emit(await api("/v1/delivery-check", { show_date: need(flags["show-date"] || pos[0], "--show-date YYYY-MM-DD"), venue_or_city: flags.venue, sku: flags.sku }), H.cutoff);
     case "plan": return emit(await api("/v1/kits/plan", { booth_size: flags.size || "10x10", budget: flags.budget !== undefined ? Number(flags.budget) : undefined, venue_or_city: flags.venue, show_date: flags["show-date"], outdoor: !!flags.outdoor, source: flags.source || "bannerbooth-cli" }), H.plan);
     case "inspect": return emit(inspectFile(need(pos[0] || flags.file, "file")), H.inspect);
+    case "template": {
+      const sku = need(pos[0] || flags.sku, "sku"); const out = flags.out || `${sku}-template.svg`;
+      let r; try { r = await fetch(`${API}/v1/products/${encodeURIComponent(sku)}/template.svg`, { headers: { "User-Agent": UA } }); } catch (e) { die(2, "network", e.message); }
+      if (!r.ok) { let j = null; try { j = await r.json(); } catch (_) {} die(r.status === 404 ? 3 : 2, (j && j.error && j.error.code) || "http_" + r.status, (j && j.error && (j.error.message + (j.error.hint ? " " + j.error.hint : ""))) || r.statusText); }
+      writeFileSync(out, await r.text());
+      return emit({ sku, file: out, url: `${API}/v1/products/${encodeURIComponent(sku)}/template.svg` }, x => `Saved ${x.file} (real-size SVG; hide the "guides" layer before exporting).`);
+    }
     case "preflight": {
       const file = need(pos[0] || flags.file, "file");
       if (!flags.sku && !(flags["width-in"] && flags["height-in"])) die(1, "usage", "Pass --sku SKU (or --width-in and --height-in)");

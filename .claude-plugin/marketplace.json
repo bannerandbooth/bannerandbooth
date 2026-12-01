@@ -1,12 +1,25 @@
 {
   "name": "bannerandbooth",
   "description": "Banner & Booth tools for trade show planning, print artwork and ordering.",
-  "owner": { "name": "Banner & Booth" },
+  "owner": {
+    "name": "Banner & Booth",
+    "email": "support@bannerandbooth.com",
+    "url": "https://bannerandbooth.com"
+  },
   "plugins": [
     {
       "name": "bannerbooth",
       "source": "./plugins/bannerbooth",
-      "description": "Plan trade show displays, check artwork and help buyers order from Banner & Booth."
+      "description": "Plan trade show displays, check artwork and help buyers order from Banner & Booth.",
+      "version": "1.1.0",
+      "homepage": "https://docs.bannerandbooth.com",
+      "category": "commerce",
+      "keywords": [
+        "trade-show",
+        "printing",
+        "ordering",
+        "mcp"
+      ]
     }
   ]
 }

@@ -10,14 +10,14 @@ The check runs locally: the CLI reads the file's pixel size, DPI tag, color mode
 ## With a Banner & Booth product (exact template)
 
 ```
-npx -y https://mcp.bannerandbooth.com/cli/bannerbooth.tgz preflight ./artwork.pdf --sku BB-RB-33STD --json
+npx -y https://mcp.bannerandbooth.com/cli/bannerbooth-1.2.0.tgz preflight ./artwork.pdf --sku BB-RB-33STD --json
 ```
 Exit code 4 means FAIL. Find the sku with `bannerbooth search "33.5x80 retractable" --json`.
 
 ## Any print size (no product)
 
 ```
-npx -y https://mcp.bannerandbooth.com/cli/bannerbooth.tgz preflight ./poster.png --width-in 24 --height-in 36 --json
+npx -y https://mcp.bannerandbooth.com/cli/bannerbooth-1.2.0.tgz preflight ./poster.png --width-in 24 --height-in 36 --json
 ```
 
 ## Without the CLI

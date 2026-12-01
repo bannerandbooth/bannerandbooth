@@ -13,7 +13,7 @@ Banner & Booth's zero-auth agent API (live prices, 20 convention-center profiles
 
 - MCP server: `https://mcp.bannerandbooth.com/mcp` (tools `check_venue_and_cutoff`, `plan_booth_kit`, `search_displays`, `get_display`, `create_cart_url`)
 - REST: `https://mcp.bannerandbooth.com/v1/...` (OpenAPI: `https://mcp.bannerandbooth.com/openapi.json`)
-- CLI: `npx -y https://mcp.bannerandbooth.com/cli/bannerbooth.tgz <command> --json`
+- CLI: `npx -y https://mcp.bannerandbooth.com/cli/bannerbooth-1.2.0.tgz <command> --json`
 
 ## Steps
 
