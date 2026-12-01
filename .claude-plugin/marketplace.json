@@ -11,7 +11,7 @@
       "name": "bannerbooth",
       "source": "./plugins/bannerbooth",
       "description": "Plan trade show displays, check artwork and help buyers order from Banner & Booth.",
-      "version": "1.2.1",
+      "version": "1.2.2",
       "homepage": "https://docs.bannerandbooth.com",
       "category": "commerce",
       "keywords": [
