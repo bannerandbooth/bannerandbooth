@@ -19,7 +19,8 @@ Buy U.S.-printed trade show displays from an AI agent, end to end: search the ca
 | ChatGPT | Plugins > + > Add custom MCP server, URL above, No authentication |
 | Cursor | [Add to Cursor](https://cursor.com/install-mcp?name=banner-and-booth&config=eyJ1cmwiOiJodHRwczovL21jcC5iYW5uZXJhbmRib290aC5jb20vbWNwIn0%3D) |
 | VS Code | `code --add-mcp '{"name":"banner-and-booth","type":"http","url":"https://mcp.bannerandbooth.com/mcp"}'` |
-| Gemini CLI | `gemini mcp add --transport http banner-and-booth https://mcp.bannerandbooth.com/mcp` |
+| Gemini CLI (extension: MCP + 3 skills) | `gemini extensions install https://github.com/bannerandbooth/bannerandbooth` |
+| Gemini CLI (MCP only) | `gemini mcp add --transport http banner-and-booth https://mcp.bannerandbooth.com/mcp` |
 | Skills only | `npx skills add bannerandbooth/bannerandbooth` |
 | Anything else | `{"mcpServers":{"banner-and-booth":{"type":"http","url":"https://mcp.bannerandbooth.com/mcp"}}}` |
 
