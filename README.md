@@ -5,7 +5,7 @@
 Buy U.S.-printed trade show displays from an AI agent, end to end: search the catalog, plan a booth for a show and budget, check the order deadline, create the order, upload artwork (or just a logo), approve the proof, pay through a hosted checkout link, and track shipping. No account or API key to sign up for.
 
 - **Docs:** https://docs.bannerandbooth.com (every page also as Markdown; [llms.txt](https://docs.bannerandbooth.com/llms.txt))
-- **MCP server:** `https://mcp.bannerandbooth.com/mcp` (Streamable HTTP, no auth, 25 tools) · read-only: `https://mcp.bannerandbooth.com/mcp/readonly`
+- **MCP server:** `https://mcp.bannerandbooth.com/mcp` (Streamable HTTP, no auth, 26 tools; MCP 2026-07-28 and 2025-11-25; in-chat widgets for Claude and ChatGPT) · read-only: `https://mcp.bannerandbooth.com/mcp/readonly`
 - **REST API:** `https://api.bannerandbooth.com/v1` · [OpenAPI 3.1](https://api.bannerandbooth.com/openapi.json)
 - **Official MCP Registry:** [`com.bannerandbooth/mcp`](https://registry.modelcontextprotocol.io/v0.1/servers/com.bannerandbooth%2Fmcp/versions/latest)
 - **Store:** https://bannerandbooth.com (Packrift LLC dba Banner & Booth)
@@ -44,6 +44,20 @@ More clients (Windsurf, Goose, OpenAI Responses API, Anthropic Messages API): ht
 | Change, track, reorder | `update_order`, `get_order`, `reorder` | `PATCH /v1/orders/{id}`, `GET`, `POST .../reorder` | `bannerbooth order update/watch/reorder` |
 
 Every order call works in **test mode** (`"test": true`): nothing is charged, printed or shipped. Card data never passes through the API; the buyer pays on Shopify's hosted checkout (card, Shop Pay, Apple Pay, Google Pay).
+
+## Agent protocols
+
+| Protocol | Where |
+|---|---|
+| MCP 2026-07-28 + 2025-11-25 (one endpoint) | `https://mcp.bannerandbooth.com/mcp` |
+| MCP Apps widgets (product cards, booth plans, order status, proof viewer, show deadlines) | `ui://bannerbooth/*` on the MCP server |
+| Skills over MCP | `skills/list`, `skill://<name>/SKILL.md` |
+| Server card · AI Catalog | `https://mcp.bannerandbooth.com/mcp/server-card` · `https://mcp.bannerandbooth.com/.well-known/ai-catalog.json` |
+| A2A 1.0 | `https://api.bannerandbooth.com/.well-known/agent-card.json` → `https://api.bannerandbooth.com/a2a/v1` |
+| NLWeb 0.55 | `https://api.bannerandbooth.com/ask?query=...` |
+| REST + OpenAPI 3.1 | `https://api.bannerandbooth.com/v1` |
+
+Details: https://docs.bannerandbooth.com/reference/protocols
 
 ## CLI
 
