@@ -1,5 +1,7 @@
 # Banner & Booth for AI agents
 
+[![Banner & Booth MCP connector](https://glama.ai/mcp/connectors/com.bannerandbooth/mcp/badges/score.svg)](https://glama.ai/mcp/connectors/com.bannerandbooth/mcp)
+
 Buy U.S.-printed trade show displays from an AI agent, end to end: search the catalog, plan a booth for a show and budget, check the order deadline, create the order, upload artwork (or just a logo), approve the proof, pay through a hosted checkout link, and track shipping. No account or API key to sign up for.
 
 - **Docs:** https://docs.bannerandbooth.com (every page also as Markdown; [llms.txt](https://docs.bannerandbooth.com/llms.txt))
