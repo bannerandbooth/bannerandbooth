@@ -1,7 +1,7 @@
 {
   "name": "bannerbooth",
-  "version": "1.1.1",
-  "description": "Agent-friendly CLI for Banner & Booth trade show displays: search, booth plans, venue fire codes and cutoffs, local artwork preflight, checkout links, stdio MCP bridge.",
+  "version": "1.2.1",
+  "description": "Agent-friendly CLI for Banner & Booth trade show displays: search, booth plans, venue deadlines, local artwork preflight, print templates, full ordering (quote, order, upload, proofs, pay link, reorder), stdio MCP bridge.",
   "type": "module",
   "bin": {
     "bannerbooth": "bannerbooth.mjs"
@@ -14,15 +14,18 @@
     "node": ">=18"
   },
   "keywords": [
-    "trade-show",
+    "agent-cli",
+    "backdrop",
+    "banner",
     "booth",
+    "claude-code",
+    "codex",
+    "display",
+    "large-format-printing",
+    "mcp",
     "nfpa-701",
     "print-preflight",
-    "mcp",
-    "agent-cli",
-    "banner",
-    "backdrop",
-    "display"
+    "trade-show"
   ],
   "homepage": "https://mcp.bannerandbooth.com/cli",
   "license": "MIT",
@@ -33,7 +36,8 @@
     "directory": "cli"
   },
   "bugs": {
-    "url": "https://github.com/bannerandbooth/bannerandbooth/issues"
+    "url": "https://github.com/bannerandbooth/bannerandbooth/issues",
+    "email": "support@bannerandbooth.com"
   },
   "publishConfig": {
     "access": "public",

@@ -2,9 +2,9 @@
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "com.bannerandbooth/mcp",
   "title": "Banner & Booth",
-  "description": "Search, plan, preflight artwork and check out U.S.-printed trade show displays and booth kits.",
-  "version": "2.1.0",
-  "websiteUrl": "https://bannerandbooth.com",
+  "description": "Plan, order and proof U.S.-printed trade show displays: quotes, artwork uploads, proofs, pay links.",
+  "version": "2.2.1",
+  "websiteUrl": "https://docs.bannerandbooth.com",
   "remotes": [
     {
       "type": "streamable-http",

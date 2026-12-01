@@ -8,7 +8,7 @@ description: Order printed trade show displays, banners, backdrops, table throws
 The Banner & Booth API (https://docs.bannerandbooth.com) requires an order key to access an existing order. Use the CLI if Node 18+ is available, otherwise curl. Start in test mode and switch to live only after the buyer approves items and total.
 
 ```
-alias bb='npx -y https://mcp.bannerandbooth.com/cli/bannerbooth.tgz'
+alias bb='npx -y https://mcp.bannerandbooth.com/cli/bannerbooth-1.2.1.tgz'
 ```
 
 ## 1. Pick products and price them
@@ -28,6 +28,8 @@ Show the buyer: each line and price, the volume code (BOOTH5 5% at $500+, FLEET1
 - `bb order upload <order_id> ./backdrop.pdf --sku BB-KIT-1010A --json` preflights the file locally first (size, DPI at print size, bleed, color mode, fonts) and uploads it. Files over 95 MB are split automatically (max 500 MB).
 - If the preflight says FAIL, tell the buyer exactly what the fix is before they pay.
 - PNG/JPG/SVG uploads get an instant layout preview (`bb order proofs <order_id>`); prepress also sends a proof within 2 business hours.
+- No print-ready file? Upload the logo and describe the layout: `bb order brief <order_id> --sku BB-KIT-1010A --logo ./logo.png --headline "Acme Robotics" --colors "#C2411F,PMS 186 C"`. Prepress lays it out free and sends a proof.
+- Designing from scratch? Start on the real-size template: `bb template BB-KIT-1010A --out wall-template.svg` (bleed, finished edge and safe zone on a "guides" layer).
 
 ## 4. Proof
 - Show the buyer the preview/proof link. Only after they approve: `bb order approve <order_id> --by "Jane Buyer"`.
@@ -40,3 +42,8 @@ Show the buyer: each line and price, the volume code (BOOTH5 5% at $500+, FLEET1
 - `bb order watch <order_id>` prints changes until it ships, then the tracking link. `bb order status <order_id> --json` returns `next_actions` with the exact next command.
 
 Without Node: the same steps are `POST https://api.bannerandbooth.com/v1/orders/quote`, `POST /v1/orders` (header `Idempotency-Key`), `PUT /v1/orders/{id}/artwork?sku=&filename=` (`curl -T file -H "Authorization: Bearer $BB_ORDER_KEY"`), `POST /v1/orders/{id}/proofs/latest/approve`, `POST /v1/orders/{id}/pay`, `GET /v1/orders/{id}`. Reference: https://docs.bannerandbooth.com/reference/api
+
+## Changes and repeat orders
+- Before payment, fix anything with `bb order update <order_id> --ship-to "..." --speed 2nd_day_air --po PO-2` (items, address, speed, show details, PO, notes).
+- Shipping to a show: add `--show-name "CES 2027" --show-date 2027-01-06 --booth N1234 --exhibitor "Acme" --ship-to-show advance_warehouse --warehouse-deadline 2026-12-28 --contractor Freeman` on create/update; the deadline then targets the warehouse date and the boxes get labeled.
+- Next year's show: `bb order reorder <old_order_id> --show-name "CES 2028" --show-date 2028-01-05 --yes` reuses the artwork and carries over approved proofs.

@@ -1,12 +1,25 @@
 {
   "name": "bannerbooth",
-  "version": "1.0.0",
-  "description": "Plan trade show displays, check artwork and help buyers order from Banner & Booth.",
-  "author": { "name": "Banner & Booth", "email": "support@bannerandbooth.com" },
+  "version": "1.1.1",
+  "description": "Plan trade show booths, check venue deadlines and print artwork, and order end to end from Banner & Booth: quote, order, upload, approve proofs, pay by link, reorder.",
+  "author": {
+    "name": "Banner & Booth",
+    "email": "support@bannerandbooth.com"
+  },
   "homepage": "https://docs.bannerandbooth.com",
   "privacyPolicyUrl": "https://bannerandbooth.com/policies/privacy-policy",
   "icon": "./.claude-plugin/icon.png",
   "repository": "https://github.com/bannerandbooth/bannerandbooth",
   "license": "MIT",
-  "keywords": ["trade-show", "booth", "large-format-printing", "artwork", "mcp"]
+  "keywords": [
+    "agent-commerce",
+    "artwork",
+    "booth",
+    "claude-code",
+    "large-format-printing",
+    "mcp",
+    "ordering",
+    "print-templates",
+    "trade-show"
+  ]
 }
