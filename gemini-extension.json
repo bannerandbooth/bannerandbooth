@@ -4,7 +4,8 @@
   "description": "Plan, quote, proof and order U.S.-printed trade show displays from Gemini CLI: live prices, show deadlines, artwork checks, test orders and hosted payment links.",
   "mcpServers": {
     "bannerbooth": {
-      "httpUrl": "https://mcp.bannerandbooth.com/mcp",
+      "type": "http",
+      "url": "https://mcp.bannerandbooth.com/mcp",
       "timeout": 60000
     }
   },
